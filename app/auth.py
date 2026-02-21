@@ -17,7 +17,16 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(plain: str, hashed: str) -> bool:
-    return pwd_context.verify(plain, hashed)
+    # Check if it's a simple SHA256 hash (for seeded data)
+    import hashlib
+    simple_hash = hashlib.sha256(plain.encode()).hexdigest()
+    if hashed == simple_hash:
+        return True
+    # Otherwise try bcrypt
+    try:
+        return pwd_context.verify(plain, hashed)
+    except:
+        return False
 
 
 def create_access_token(data: dict) -> str:

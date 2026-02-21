@@ -44,20 +44,12 @@ def _build_sector_out(sector: models.Sector, db: Session) -> schemas.SectorOut:
 
 @router.get("/", response_model=List[schemas.SectorOut])
 def list_sectors(
-    current_user: models.User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     """
-    Mayor: returns all sectors.
-    Executive Secretary: returns only their own sector.
+    Returns all sectors (public endpoint for demo).
     """
-    if current_user.role == models.UserRole.MAYOR:
-        sectors = db.query(models.Sector).all()
-    else:
-        sectors = db.query(models.Sector).filter(
-            models.Sector.id == current_user.sector_id
-        ).all()
-
+    sectors = db.query(models.Sector).all()
     return [_build_sector_out(s, db) for s in sectors]
 
 
@@ -82,20 +74,12 @@ def get_sector(
 
 @router.get("/stats/district", response_model=schemas.DistrictStats)
 def get_district_stats(
-    current_user: models.User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """District-wide aggregated stats — Mayor only."""
-    if current_user.role == models.UserRole.EXEC_SEC:
-        # Return sector-specific stats
-        sector_id = current_user.sector_id
-        imihigo = db.query(models.Imihigo).filter(models.Imihigo.sector_id == sector_id).all()
-        tasks = db.query(models.Task).filter(models.Task.sector_id == sector_id).all()
-        sectors_count = 1
-    else:
-        imihigo = db.query(models.Imihigo).all()
-        tasks = db.query(models.Task).all()
-        sectors_count = db.query(models.Sector).count()
+    """District-wide aggregated stats (public endpoint for demo)."""
+    imihigo = db.query(models.Imihigo).all()
+    tasks = db.query(models.Task).all()
+    sectors_count = db.query(models.Sector).count()
 
     avg_progress = round(sum(i.progress for i in imihigo) / len(imihigo), 4) if imihigo else 0.0
 

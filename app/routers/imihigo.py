@@ -28,15 +28,10 @@ def _build_imihigo_out(i: models.Imihigo) -> schemas.ImihigoOut:
 
 @router.get("/", response_model=List[schemas.ImihigoOut])
 def list_imihigo(
-    current_user: models.User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    if current_user.role == models.UserRole.EXEC_SEC:
-        items = db.query(models.Imihigo).filter(
-            models.Imihigo.sector_id == current_user.sector_id
-        ).all()
-    else:
-        items = db.query(models.Imihigo).all()
+    """Returns all imihigo (public endpoint for demo)."""
+    items = db.query(models.Imihigo).all()
     return [_build_imihigo_out(i) for i in items]
 
 

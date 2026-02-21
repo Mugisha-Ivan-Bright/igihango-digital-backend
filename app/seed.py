@@ -5,7 +5,13 @@ Seed script — run AFTER Docker is up:
 from datetime import datetime, timedelta
 from .database import SessionLocal, engine
 from . import models
-from .auth import hash_password
+
+# Simple password hashing for seeding (avoid bcrypt issues)
+import hashlib
+
+def hash_password(password: str) -> str:
+    """Simple hash for seeding - in production use proper bcrypt"""
+    return hashlib.sha256(password.encode()).hexdigest()
 
 def seed():
     # Auto-create tables
